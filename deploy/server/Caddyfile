@@ -1,0 +1,35 @@
+# Private copy of sadlerfarmsllc.com behind a password, served by Caddy.
+# Caddy gets and renews the HTTPS certificate for SITE_DOMAIN by itself
+# (ports 80 and 443 must reach this machine). Values come from .env.
+
+{$SITE_DOMAIN} {
+	root * /srv/site
+	encode zstd gzip
+
+	# One shared login. SITE_PASS_HASH is a bcrypt hash, see README.md.
+	basic_auth {
+		{$SITE_USER} {$SITE_PASS_HASH}
+	}
+
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Astro's hashed files (CSS, JS, images) never change under the same name.
+	@hashed path /_astro/*
+	header @hashed Cache-Control "private, max-age=31536000, immutable"
+
+	# HLS film: playlists must be re-read, segments can be cached.
+	@m3u8 path *.m3u8
+	header @m3u8 {
+		Content-Type "application/vnd.apple.mpegurl"
+		Cache-Control "private, no-cache"
+	}
+	@ts path *.ts
+	header @ts Content-Type "video/mp2t"
+
+	file_server
+}

@@ -54,3 +54,9 @@ once the site moves to hosting without size constraints.
 Pushing to `main` triggers the Actions workflow, which builds the site and
 publishes it to GitHub Pages. One-time setup: in the repo, go to
 **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Password-protected alternatives (drafts, not in use yet):
+- **Cloudflare Pages:** see `deploy/cloudflare-pages.md`. The password check
+  is `functions/_middleware.js`.
+- **Own server** (VPS or home server, Caddy in Docker): see
+  `deploy/server/README.md`. Deploy with `tools/deploy-server.sh user@host`.

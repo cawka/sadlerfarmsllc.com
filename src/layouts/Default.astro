@@ -15,8 +15,9 @@ const site = {
 };
 const { title = site.title, description = site.description, preloadImage, video } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
-// The deployed commit, shown small in the footer (set by the GitHub Actions build).
-const sha = (process.env.GITHUB_SHA || '').slice(0, 7);
+// The deployed commit, shown small in the footer: set by GitHub Actions,
+// Cloudflare Pages, or tools/deploy-server.sh (SITE_SHA).
+const sha = (process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.SITE_SHA || '').slice(0, 7);
 const place = {
   '@context': 'https://schema.org',
   '@type': 'Place',
