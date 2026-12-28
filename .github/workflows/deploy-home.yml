@@ -8,7 +8,8 @@ name: Deploy to home server
 #   DEPLOY_HOST         server hostname
 #   DEPLOY_PORT         ssh port
 #   DEPLOY_USER         ssh user (must be able to write /usr/data/sadlerfarms.com)
-#   DEPLOY_KNOWN_HOSTS  output of: ssh-keyscan -p <port> <host>
+# The server's public host key is pinned below (not a secret), so ssh only
+# talks to the real server.
 
 on:
   push:
@@ -32,14 +33,12 @@ jobs:
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
           USER_: ${{ secrets.DEPLOY_USER }}
-          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           missing=""
           [ -n "$KEY" ]   || missing="$missing DEPLOY_SSH_KEY"
           [ -n "$HOST" ]  || missing="$missing DEPLOY_HOST"
           [ -n "$PORT" ]  || missing="$missing DEPLOY_PORT"
           [ -n "$USER_" ] || missing="$missing DEPLOY_USER"
-          [ -n "$KNOWN" ] || missing="$missing DEPLOY_KNOWN_HOSTS"
           if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
 
       - name: Checkout
@@ -61,11 +60,13 @@ jobs:
       - name: Set up SSH
         env:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+          # Home server's ed25519 host key (nextcloud.a2wood.art).
+          echo "[$HOST]:$PORT ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN3Cv+dW2/gtCTWiO9Kzv4ZWBXvyk8x+fXc7jpB5TnNC" > ~/.ssh/known_hosts
 
       - name: Copy site to server
         env:
