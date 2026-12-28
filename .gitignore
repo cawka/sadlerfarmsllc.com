@@ -8,5 +8,3 @@ assets/site-plans/boundary-survey*.png
 node_modules/
 dist/
 .astro/
-deploy/server/.env
-deploy/server/site/

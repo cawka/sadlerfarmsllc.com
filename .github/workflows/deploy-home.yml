@@ -1,0 +1,79 @@
+name: Deploy to home server
+
+# Builds the site and copies it to the home server, where Apache serves it
+# behind a password (deploy/home/sadlerfarms-apache.conf).
+#
+# Repository secrets:
+#   DEPLOY_SSH_KEY      private key whose public half is in the server user's authorized_keys
+#   DEPLOY_HOST         server hostname
+#   DEPLOY_PORT         ssh port
+#   DEPLOY_USER         ssh user (must be able to write /usr/data/sadlerfarms.com)
+#   DEPLOY_KNOWN_HOSTS  output of: ssh-keyscan -p <port> <host>
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-home
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          [ -n "$KEY" ]   || missing="$missing DEPLOY_SSH_KEY"
+          [ -n "$HOST" ]  || missing="$missing DEPLOY_HOST"
+          [ -n "$PORT" ]  || missing="$missing DEPLOY_PORT"
+          [ -n "$USER_" ] || missing="$missing DEPLOY_USER"
+          [ -n "$KNOWN" ] || missing="$missing DEPLOY_KNOWN_HOSTS"
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # SITE_SHA is shown (shortened) in the footer.
+      - name: Build with Astro
+        run: SITE_SHA="$GITHUB_SHA" npm run build
+
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Copy site to server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+        run: |
+          SSH="ssh -p $PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          $SSH "$USER_@$HOST" 'mkdir -p /usr/data/sadlerfarms.com/site'
+          rsync -rlptz --delete --chmod=D755,F644 -e "$SSH" dist/ "$USER_@$HOST:/usr/data/sadlerfarms.com/site/"
+          echo "Deployed ${GITHUB_SHA::7}"

@@ -55,8 +55,12 @@ Pushing to `main` triggers the Actions workflow, which builds the site and
 publishes it to GitHub Pages. One-time setup: in the repo, go to
 **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Password-protected alternatives (drafts, not in use yet):
-- **Cloudflare Pages:** see `deploy/cloudflare-pages.md`. The password check
-  is `functions/_middleware.js`.
-- **Own server** (VPS or home server, Caddy in Docker): see
-  `deploy/server/README.md`. Deploy with `tools/deploy-server.sh user@host`.
+Private copy on the home server: the "Deploy to home server" workflow
+(`.github/workflows/deploy-home.yml`) builds the site on every push to `main`
+and copies it to `/usr/data/sadlerfarms.com/site/`. Apache serves it over
+HTTPS on port 9901, every page behind a password:
+`deploy/home/sadlerfarms-apache.conf` (install steps and the htpasswd
+command are at the top of that file).
+
+Alternative, not in use: Cloudflare Pages with a password check, see
+`deploy/cloudflare-pages.md` and `functions/_middleware.js`.
