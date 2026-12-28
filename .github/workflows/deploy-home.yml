@@ -76,7 +76,6 @@ jobs:
         run: |
           SSH="ssh -p $PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
           R="$USER_@$HOST:/usr/data/sadlerfarms.com"
-          cp assets/media/photos/41-1600.webp deploy/home/login/bg.webp
           # Folders, and the session key on first deploy (never leaves the server).
           $SSH "$USER_@$HOST" 'cd /usr/data/sadlerfarms.com && mkdir -p site login apache && { [ -s session.key ] || (umask 077; openssl rand -hex 32 > session.key); }'
           rsync -rlptz --delete --chmod=D755,F644 -e "$SSH" dist/ "$R/site/"

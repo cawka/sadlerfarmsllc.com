@@ -14,17 +14,15 @@
   html, body { height: 100%; margin: 0; }
   body {
     font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink);
-    background: var(--green-d) url("bg.webp") center / cover no-repeat fixed;
+    background: #e9e9e7;
     display: grid; place-items: center; padding: 24px 16px;
   }
-  body::before { content: ""; position: fixed; inset: 0; background: linear-gradient(180deg, rgba(20,32,22,.35), rgba(20,32,22,.75)); }
   .card {
-    position: relative; width: 100%; max-width: 400px; background: rgba(255,255,255,.96);
-    border-radius: 20px; padding: 36px 32px 30px; box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    position: relative; width: 100%; max-width: 400px; background: #fff;
+    border-radius: 20px; padding: 36px 32px 30px; box-shadow: 0 10px 30px rgba(0,0,0,.08);
   }
   .eyebrow { margin: 0 0 8px; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-  h1 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 2rem; color: var(--green-d); }
-  .lede { margin: 0 0 26px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  h1 { margin: 0 0 24px; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 2rem; color: var(--green-d); }
   label { display: block; margin: 0 0 6px; font-size: .82rem; font-weight: 600; color: var(--green-d); }
   input[type=text], input[type=password] {
     width: 100%; margin: 0 0 16px; padding: 12px 14px; font: inherit; font-size: 1rem; color: var(--ink);
@@ -39,14 +37,12 @@
   .msg { display: none; margin: 0 0 18px; padding: 10px 14px; border-radius: 10px; font-size: .9rem; }
   .msg--err { background: #fbeceb; color: #8a2d24; }
   .msg--ok { background: #eef3ec; color: var(--green-d); }
-  .foot { margin: 22px 0 0; font-size: .78rem; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
   <main class="card">
-    <p class="eyebrow">Private preview</p>
+    <p class="eyebrow">Private</p>
     <h1>Sadler Farms</h1>
-    <p class="lede">Almost 300 acres on Wheeler Lake. Please sign in to continue.</p>
 
     <p class="msg msg--err" id="failed" role="alert">That username and password didn&rsquo;t match. Please try again.</p>
     <p class="msg msg--ok" id="out">You&rsquo;re signed out.</p>
@@ -59,8 +55,6 @@
       <input type="hidden" name="httpd_location" id="loc" value="/">
       <button type="submit">Sign in</button>
     </form>
-
-    <p class="foot">Sadler Farms LLC &middot; Limestone County, Alabama</p>
   </main>
 <script>
   (function () {
