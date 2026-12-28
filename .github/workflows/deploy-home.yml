@@ -1,7 +1,7 @@
 name: Deploy to home server
 
-# Builds the site and copies it to the home server, where Apache serves it
-# behind a password (deploy/home/sadlerfarms-apache.conf).
+# Builds the site and copies it to /usr/data/sadlerfarms.com on the home
+# server with the login page and the Apache config (deploy/home/).
 #
 # Repository secrets:
 #   DEPLOY_SSH_KEY      private key whose public half is in the server user's authorized_keys
@@ -68,13 +68,18 @@ jobs:
           # Home server's ed25519 host key (nextcloud.a2wood.art).
           echo "[$HOST]:$PORT ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN3Cv+dW2/gtCTWiO9Kzv4ZWBXvyk8x+fXc7jpB5TnNC" > ~/.ssh/known_hosts
 
-      - name: Copy site to server
+      - name: Copy site, login page and Apache config to server
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
           USER_: ${{ secrets.DEPLOY_USER }}
         run: |
           SSH="ssh -p $PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
-          $SSH "$USER_@$HOST" 'mkdir -p /usr/data/sadlerfarms.com/site'
-          rsync -rlptz --delete --chmod=D755,F644 -e "$SSH" dist/ "$USER_@$HOST:/usr/data/sadlerfarms.com/site/"
+          R="$USER_@$HOST:/usr/data/sadlerfarms.com"
+          cp assets/media/photos/41-1600.webp deploy/home/login/bg.webp
+          # Folders, and the session key on first deploy (never leaves the server).
+          $SSH "$USER_@$HOST" 'cd /usr/data/sadlerfarms.com && mkdir -p site login apache && { [ -s session.key ] || (umask 077; openssl rand -hex 32 > session.key); }'
+          rsync -rlptz --delete --chmod=D755,F644 -e "$SSH" dist/ "$R/site/"
+          rsync -rlptz --delete --chmod=D755,F644 -e "$SSH" deploy/home/login/ "$R/login/"
+          rsync -rlptz --chmod=F644 -e "$SSH" deploy/home/sadlerfarms-apache.conf "$R/apache/sadlerfarms.conf"
           echo "Deployed ${GITHUB_SHA::7}"

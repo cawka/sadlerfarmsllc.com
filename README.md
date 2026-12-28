@@ -57,10 +57,11 @@ publishes it to GitHub Pages. One-time setup: in the repo, go to
 
 Private copy on the home server: the "Deploy to home server" workflow
 (`.github/workflows/deploy-home.yml`) builds the site on every push to `main`
-and copies it to `/usr/data/sadlerfarms.com/site/`. Apache serves it over
-HTTPS on port 9901, every page behind a password:
-`deploy/home/sadlerfarms-apache.conf` (install steps and the htpasswd
-command are at the top of that file).
+and copies it to `/usr/data/sadlerfarms.com/` together with the login page
+(`deploy/home/login/`) and the Apache config
+(`deploy/home/sadlerfarms-apache.conf`, install steps at its top). Apache
+serves it over HTTPS on port 9901; every page needs a login from the
+htpasswd file.
 
 Alternative, not in use: Cloudflare Pages with a password check, see
 `deploy/cloudflare-pages.md` and `functions/_middleware.js`.
